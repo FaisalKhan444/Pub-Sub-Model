@@ -1,0 +1,113 @@
+# Publish-Subscribe Messaging System in C++
+
+## Project Structure
+
+pubsub/
+│
+├─ broker.cpp        # Central server (broker)
+├─ publisher.cpp     # Client that sends messages
+├─ subscriber.cpp    # Client that receives messages
+├─ README.md         # Instructions and description
+
+## Overview
+
+This project implements a simplified **Publish-Subscribe (Pub/Sub) messaging system** using **C++** and **TCP sockets**. The system consists of:
+
+- **Broker (Server):** The central message router that manages topics and subscriptions. Handles multiple clients concurrently using `std::thread`.
+- **Publisher (Client):** Sends messages to the broker under specific topics.
+- **Subscriber (Client):** Subscribes to topics and receives messages published to them.
+
+The communication follows a **simple text-based protocol**:
+
+- **Subscriber → Broker:** `SUBSCRIBE <topic>\n`
+- **Publisher → Broker:** `PUBLISH <topic> <message>\n`
+- **Broker → Subscriber:** `MESSAGE <topic> <message>\n`
+
+## How It Works
+
+1. **Broker:**  
+   - Listens on a TCP port.  
+   - Spawns a separate thread for each connected client.  
+   - Maintains a map of topics to subscriber sockets.  
+   - Forwards published messages to all subscribers of the topic.
+
+2. **Publisher:**  
+   - Connects to the broker.  
+   - Sends messages tagged with a topic.  
+
+3. **Subscriber:**  
+   - Connects to the broker.  
+   - Sends SUBSCRIBE commands for the topics of interest.  
+   - Receives and displays messages published to subscribed topics.
+
+## Build Instructions (Linux/Kali)
+
+Compile the programs using `g++`:
+
+
+g++ broker.cpp -o broker -pthread
+g++ publisher.cpp -o publisher -pthread
+g++ subscriber.cpp -o subscriber -pthread
+
+
+**Note:** `-pthread` is required for the broker to support multithreading.
+
+## Run Instructions
+
+1. **Start the Broker (Server):**
+
+
+./broker 9000
+
+
+This will start the broker listening on port `9000`.
+
+2. **Start Subscribers:**
+
+
+./subscriber 127.0.0.1 9000 sports weather
+
+
+Subscribers can subscribe to one or more topics. Replace `sports weather` with your desired topics.
+
+3. **Start Publishers:**
+
+
+./publisher 127.0.0.1 9000
+
+
+The publisher will prompt you to enter a topic and a message to send.
+
+4. **Send and Receive Messages:**
+
+- Publishers type a topic and a message to send.  
+- Subscribers receive messages for the topics they subscribed to.  
+
+Type `quit` in the publisher prompt to exit.
+
+## Features
+
+- Multi-client support using threads.  
+- Topic-based message routing.  
+- Simple, text-based protocol to separate commands and messages.  
+- Thread-safe subscription management using `std::mutex`.
+
+## Example
+
+**Publisher Input:**
+
+
+Enter topic: sports
+Enter message: Team A won the match!
+
+
+**Subscriber Output:**
+
+
+MESSAGE sports Team A won the match!
+
+
+## Author
+
+**Faisal Khan**  
+Email: bsai23028@itu.edu.pk
